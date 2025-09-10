@@ -1,0 +1,50 @@
+name: Release Extension
+
+on:
+  push:
+    branches:
+      - main
+
+jobs:
+  build-and-release:
+    name: Zip and Create Release
+    runs-on: ubuntu-latest
+
+    permissions:
+      contents: write
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Read version from manifest.json
+        id: manifest
+        run: |
+          VERSION=$(jq -r '.version' manifest.json)
+          echo "version=$VERSION" >> $GITHUB_OUTPUT
+
+      - name: Create zip package
+        run: |
+          mkdir -p dist
+          zip -r dist/docs-tts-extension-$GITHUB_SHA.zip background.js content.js manifest.json README.md -x "**/.git/**"
+
+      - name: Upload artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: docs-tts-extension-${{ steps.manifest.outputs.version }}
+          path: dist/docs-tts-extension-*.zip
+
+      - name: Create GitHub Release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: v${{ steps.manifest.outputs.version }}
+          name: Docs TTS Extension v${{ steps.manifest.outputs.version }}
+          body: |
+            Automated release for version v${{ steps.manifest.outputs.version }}.
+            - Includes packaged zip suitable for manual install.
+          files: |
+            dist/docs-tts-extension-${{ github.sha }}.zip
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+

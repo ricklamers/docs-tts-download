@@ -1,0 +1,31 @@
+{
+  "manifest_version": 3,
+  "name": "Docs TTS Downloader",
+  "description": "Adds a Download button to the Google Docs TTS audio player to save audio.",
+  "version": "0.1.0",
+  "permissions": [
+    "scripting"
+  ],
+  "host_permissions": [
+    "https://docs.google.com/*"
+  ],
+  "background": {
+    "service_worker": "background.js",
+    "type": "module"
+  },
+  "content_scripts": [
+    {
+      "matches": [
+        "https://docs.google.com/document/*"
+      ],
+      "js": ["content.js"],
+      "run_at": "document_end",
+      "all_frames": true
+    }
+  ],
+  "action": {
+    "default_title": "Docs TTS Downloader"
+  }
+}
+
+
